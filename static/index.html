@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小组互评工具</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <header>
+            <h1>小组互评系统</h1>
+            <nav>
+                <button class="nav-btn active" data-view="activities">活动管理</button>
+            </nav>
+        </header>
+
+        <main>
+            <div id="view-activities" class="view active">
+                <div class="toolbar">
+                    <h2>评测活动列表</h2>
+                    <button class="btn btn-primary" onclick="showCreateActivityModal()">+ 创建活动</button>
+                </div>
+                <div id="activities-list" class="card-container"></div>
+            </div>
+
+            <div id="view-activity-detail" class="view">
+                <div class="toolbar">
+                    <button class="btn" onclick="goBack()">← 返回</button>
+                    <h2 id="activity-title">活动详情</h2>
+                    <div id="activity-actions"></div>
+                </div>
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="setup">活动设置</button>
+                    <button class="tab-btn" data-tab="groups">小组管理</button>
+                    <button class="tab-btn" data-tab="relations">评审关系</button>
+                    <button class="tab-btn" data-tab="score">开始评分</button>
+                    <button class="tab-btn" data-tab="results">结果查看</button>
+                </div>
+
+                <div id="tab-setup" class="tab-content active">
+                    <div class="card">
+                        <h3>活动信息</h3>
+                        <div id="activity-info"></div>
+                    </div>
+                    <div class="card">
+                        <h3>评分维度设置</h3>
+                        <div id="dimensions-editor"></div>
+                        <button class="btn" onclick="addDimensionRow()">+ 添加维度</button>
+                        <button class="btn btn-primary" onclick="saveDimensions()">保存维度</button>
+                    </div>
+                </div>
+
+                <div id="tab-groups" class="tab-content">
+                    <div class="toolbar">
+                        <h3>小组列表</h3>
+                        <button class="btn btn-primary" onclick="showCreateGroupModal()">+ 添加小组</button>
+                    </div>
+                    <div id="groups-list" class="card-container"></div>
+                </div>
+
+                <div id="tab-relations" class="tab-content">
+                    <div class="card">
+                        <h3>评审关系设置</h3>
+                        <p class="hint">设置哪些小组可以评审哪些小组（不能自评）</p>
+                        <div class="toolbar">
+                            <label><input type="checkbox" id="auto-relations" onchange="toggleAutoRelations()"> 自动设置：除自己外互相评审</label>
+                            <button class="btn btn-primary" onclick="saveRelations()">保存关系</button>
+                        </div>
+                        <div id="relations-editor"></div>
+                    </div>
+                </div>
+
+                <div id="tab-score" class="tab-content">
+                    <div class="card">
+                        <h3>开始评分</h3>
+                        <div class="form-row">
+                            <label>我是：</label>
+                            <select id="reviewer-select" onchange="loadReviewees()">
+                                <option value="">请选择您的小组</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label>评审对象：</label>
+                            <select id="reviewee-select" onchange="loadScores()">
+                                <option value="">请选择要评审的小组</option>
+                            </select>
+                        </div>
+                        <div id="score-form"></div>
+                    </div>
+                </div>
+
+                <div id="tab-results" class="tab-content">
+                    <div class="toolbar">
+                        <h3>评分结果</h3>
+                        <button class="btn btn-success" onclick="exportCSV()">导出CSV</button>
+                    </div>
+                    <div id="results-container"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="modal-activity" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-activity-title">创建评测活动</h3>
+                <span class="close" onclick="closeModal('modal-activity')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <label>活动名称 *</label>
+                    <input type="text" id="activity-name" placeholder="如：课程作业互评、项目答辩评审">
+                </div>
+                <div class="form-row">
+                    <label>活动描述</label>
+                    <textarea id="activity-desc" rows="3" placeholder="活动说明"></textarea>
+                </div>
+                <div class="form-row">
+                    <label>
+                        <input type="checkbox" id="activity-anonymous"> 匿名模式（评分者身份对被评者不可见）
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('modal-activity')">取消</button>
+                <button class="btn btn-primary" onclick="saveActivity()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-group" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-group-title">添加小组</h3>
+                <span class="close" onclick="closeModal('modal-group')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <label>小组名称 *</label>
+                    <input type="text" id="group-name" placeholder="如：第1组、Alpha小组">
+                </div>
+                <div class="form-row">
+                    <label>成员列表（每行一个）</label>
+                    <textarea id="group-members" rows="5" placeholder="张三&#10;李四&#10;王五"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('modal-group')">取消</button>
+                <button class="btn btn-primary" onclick="saveGroup()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="radar.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
